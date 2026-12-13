@@ -1,0 +1,24 @@
+cat << 'EOF' > vercel.json
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/callback/",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+EOF
