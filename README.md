@@ -43,3 +43,16 @@ python -m pytest -v
 ```
 
 Expected output covers the core TDD kata requirements (`test_unique_event_code_rejected_on_create_and_update`, `test_booking_rules_and_atomic_seat_management`, `test_past_events_cannot_be_booked_and_search_filters_work`, and `test_google_oauth_endpoints_status_and_session`).
+
+# MY AI Usage
+
+- **Pydantic `EmailStr` validation diagnosis:** Traced HTTP 422 failures in the TDD suite to reserved special-use `.test` TLDs being rejected by `email-validator`; remediated by migrating fixtures to RFC-compliant `@example.com` addresses.
+- **Test-suite triage via FastAPI response introspection:** Surfaced the `detail` array (`loc`, `msg`, `type`) from `res.text` to localize schema-level rejections in the `/api/auth/claim-admin` endpoint.
+- **Route-handler and request-schema auditing:** Inspected `auth_claim_admin`, `RegisterRequest`, and associated `Field` constraints to isolate payload mismatches against declared validators.
+- **Git workflow remediation:** Identified a malformed `git commit` invocation (missing `-m` subcommand) that left staged changes uncommitted and caused a misleading "Everything up-to-date" push result.
+- **Secret-exposure mitigation:** Advised credential rotation for the leaked Google OAuth client secret and verification that `.env` remains untracked.
+- **Monorepo-to-serverless deployment architecture:** Designed a combined Vite + FastAPI topology for Vercel using an `api/index.py` ASGI shim, `sys.path` injection of `fastapi_backend`, and `vercel.json` rewrites for `/api/*` and `/auth/callback`.
+- **Vercel configuration debugging:** Resolved an empty/invalid `vercel.json`, Multi-Services preset (`?framework=services`) schema conflicts, and project-slug collisions during import.
+- **Custom-domain and DNS wiring:** Mapped `bookmarquee.duckdns.org` to Vercel, accounting for DuckDNS's A-record-only limitation and TLS certificate provisioning.
+- **Google OAuth 2.0 redirect-URI reconciliation:** Aligned `APP_URL`, Authorized JavaScript Origins, and Authorized Redirect URIs to eliminate `redirect_uri_mismatch` (Error 400) across localhost, `*.vercel.app`, and custom-domain origins.
+- **Popup-blocker circumvention in OAuth flow:** Diagnosed `window.open()` invoked after an `await` (expired user-activation gesture) and proposed synchronous blank-popup priming or full-page redirect as remedies.
