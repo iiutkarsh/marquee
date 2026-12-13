@@ -1,4 +1,5 @@
 # Marquee FastAPI + PostgreSQL Backend
+## Live Demo - Check out the live project here: [View Live Site](https://bookmarquee.vercel.app)
 
 Standalone FastAPI + PostgreSQL backend structured after the CineVec architecture (`app/api_holders`, `app/core`, `app/database`, `app/service`).
 
