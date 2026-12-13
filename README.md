@@ -1,20 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Marquee FastAPI + PostgreSQL Backend
 
-# Run and deploy your AI Studio app
+Standalone FastAPI + PostgreSQL backend structured after the CineVec architecture (`app/api_holders`, `app/core`, `app/database`, `app/service`).
 
-This contains everything you need to run your app locally.
+## Setup & Run (PostgreSQL + React Frontend)
 
-View your app in AI Studio: https://ai.studio/apps/61aeb0c9-1e30-4e66-8982-ddd687ea0a5f
+1. Build the React frontend from the project root so FastAPI serves the Home, Registration, Booking, and Admin pages at `http://127.0.0.1:8000/`:
+   ```bash
+   npm install
+   npm run build
+   ```
 
-## Run Locally
+2. Create a Python virtual environment inside `fastapi_backend/` and install dependencies:
+   ```bash
+   cd fastapi_backend
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
 
-**Prerequisites:**  Node.js
+3. Configure PostgreSQL and optional Google OAuth in `fastapi_backend/.env`:
+   ```env
+   DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/marquee
+   APP_URL=http://127.0.0.1:8000
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   ```
 
+4. Start the FastAPI development server:
+   ```bash
+   fastapi dev main.py
+   ```
+   - Web application: `http://127.0.0.1:8000`
+   - Interactive API docs: `http://127.0.0.1:8000/docs`
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   *(Production alternative: `uvicorn main:app --host 127.0.0.1 --port 8000`)*
+
+## Run TDD Tests
+
+From inside `fastapi_backend/` with your virtual environment activated:
+```bash
+python -m pytest -v
+```
+
+Expected output covers the core TDD kata requirements (`test_unique_event_code_rejected_on_create_and_update`, `test_booking_rules_and_atomic_seat_management`, `test_past_events_cannot_be_booked_and_search_filters_work`, and `test_google_oauth_endpoints_status_and_session`).

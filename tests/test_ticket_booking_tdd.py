@@ -22,15 +22,15 @@ def _claim_admin(client: TestClient) -> str:
         "/api/auth/claim-admin",
         json={
             "name": "Box Office Admin",
-            "email": "admin@marquee.test",
+            "email": "admin@example.com",
             "password": "StrongAdminPassword1!",
         },
     )
-    assert res.status_code == 201
+    assert res.status_code == 201, res.text
     return res.json()["token"]
 
 
-def _register_user(client: TestClient, email: str = "alex@marquee.test") -> str:
+def _register_user(client: TestClient, email: str = "alex@example.com") -> str:
     res = client.post(
         "/api/auth/register",
         json={
@@ -39,7 +39,7 @@ def _register_user(client: TestClient, email: str = "alex@marquee.test") -> str:
             "password": "UserPassword123!",
         },
     )
-    assert res.status_code == 201
+    assert res.status_code == 201, res.text
     return res.json()["token"]
 
 
