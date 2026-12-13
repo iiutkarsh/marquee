@@ -1,3 +1,4 @@
 shareable link : https://share.gemini.google/VPAOJq9RAVEf
 documentation : https://fastapi.tiangolo.com/tutorial/
 pytest : https://docs.pytest.org/en/stable/
+android studio(frontend only) : https://ai.studio/apps/d987c2de-3c02-4b6b-8030-e1e514ac9f00

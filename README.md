@@ -52,6 +52,7 @@ Expected output covers the core TDD kata requirements (`test_unique_event_code_r
 - **Route-handler and request-schema auditing:** Inspected `auth_claim_admin`, `RegisterRequest`, and associated `Field` constraints to isolate payload mismatches against declared validators.
 - **Git workflow remediation:** Identified a malformed `git commit` invocation (missing `-m` subcommand) that left staged changes uncommitted and caused a misleading "Everything up-to-date" push result.
 - **Secret-exposure mitigation:** Advised credential rotation for the leaked Google OAuth client secret and verification that `.env` remains untracked.
+- **Frontend UI development with AI Studio:** Utilized Google AI Studio to prototype and generate the Vite + React + TypeScript frontend interface, structuring page layouts, responsive components, and styling.
 - **Monorepo-to-serverless deployment architecture:** Designed a combined Vite + FastAPI topology for Vercel using an `api/index.py` ASGI shim, `sys.path` injection of `fastapi_backend`, and `vercel.json` rewrites for `/api/*` and `/auth/callback`.
 - **Vercel configuration debugging:** Resolved an empty/invalid `vercel.json`, Multi-Services preset (`?framework=services`) schema conflicts, and project-slug collisions during import.
 - **Custom-domain and DNS wiring:** Mapped `bookmarquee.duckdns.org` to Vercel, accounting for DuckDNS's A-record-only limitation and TLS certificate provisioning.
