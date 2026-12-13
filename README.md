@@ -1,32 +1,20 @@
-# Marquee FastAPI + PostgreSQL Backend
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-Standalone FastAPI + PostgreSQL backend structured after the CineVec architecture (`app/api_holders`, `app/core`, `app/database`, `app/service`).
+# Run and deploy your AI Studio app
 
-## Setup & Run (PostgreSQL)
+This contains everything you need to run your app locally.
 
-1. Create a virtual environment and install dependencies:
-   ```bash
-   cd fastapi_backend
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
+View your app in AI Studio: https://ai.studio/apps/61aeb0c9-1e30-4e66-8982-ddd687ea0a5f
 
-2. Configure PostgreSQL and optional Google OAuth in `.env`:
-   ```env
-   DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/marquee
-   APP_URL=http://localhost:3000
-   GOOGLE_CLIENT_ID=
-   GOOGLE_CLIENT_SECRET=
-   ```
+## Run Locally
 
-3. Start the FastAPI server:
-   ```bash
-   uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-   ```
+**Prerequisites:**  Node.js
 
-## Run TDD Tests
 
-```bash
-pytest -v
-```
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
