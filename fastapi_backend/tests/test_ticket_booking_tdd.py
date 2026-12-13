@@ -22,7 +22,7 @@ def _claim_admin(client: TestClient) -> str:
         "/api/auth/claim-admin",
         json={
             "name": "Box Office Admin",
-            "email": "admin@marquee.test",
+            "email": "admin@example.com",
             "password": "StrongAdminPassword1!",
         },
     )
@@ -30,7 +30,7 @@ def _claim_admin(client: TestClient) -> str:
     return res.json()["token"]
 
 
-def _register_user(client: TestClient, email: str = "alex@marquee.test") -> str:
+def _register_user(client: TestClient, email: str = "alex@example.com") -> str:
     res = client.post(
         "/api/auth/register",
         json={
@@ -142,8 +142,8 @@ def test_unique_event_code_rejected_on_create_and_update(client: TestClient) -> 
 
 def test_booking_rules_and_atomic_seat_management(client: TestClient) -> None:
     admin_token = _claim_admin(client)
-    user_token = _register_user(client, "buyer@marquee.test")
-    other_token = _register_user(client, "other@marquee.test")
+    user_token = _register_user(client, "buyer@example.com")
+    other_token = _register_user(client, "other@example.com")
 
     created = client.post(
         "/api/events",
