@@ -7,6 +7,7 @@ from app.core.service.event import (
     get_event_by_id,
     list_events,
     search_events,
+    seed_events_if_empty,
     update_event,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "get_event_by_id",
     "list_events",
     "search_events",
+    "seed_events_if_empty",
     "update_event",
 ]

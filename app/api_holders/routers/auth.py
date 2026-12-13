@@ -49,8 +49,19 @@ def auth_admin_status(db: Session = Depends(get_db)):
     return get_admin_status(db)
 
 
+def _cookie_flags(request: Request) -> tuple[bool, Literal["lax", "none"]]:
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    is_https = (
+        (settings.app_url_configured and settings.app_url.startswith("https://"))
+        or request.url.scheme == "https"
+        or forwarded_proto == "https"
+    )
+    return (True, "none") if is_https else (False, "lax")
+
+
 @auth_router.get("/google/url")
 def auth_google_url(
+    request: Request,
     response: Response,
     role: Literal["user", "admin"] = Query(default="user"),
 ):
@@ -60,6 +71,7 @@ def auth_google_url(
             detail="Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
         )
 
+    cookie_secure, cookie_samesite = _cookie_flags(request)
     state, nonce, code_challenge = create_oauth_state(role)
     response.set_cookie(
         key=STATE_COOKIE_NAME,
@@ -67,14 +79,15 @@ def auth_google_url(
         max_age=600,
         path="/auth/callback",
         httponly=True,
-        secure=True,
-        samesite="none",
+        secure=cookie_secure,
+        samesite=cookie_samesite,
     )
 
+    redirect_uri = get_redirect_uri("/auth/callback", str(request.base_url).rstrip("/"))
     query = urlencode(
         {
             "client_id": settings.google_client_id,
-            "redirect_uri": get_redirect_uri("/auth/callback"),
+            "redirect_uri": redirect_uri,
             "response_type": "code",
             "scope": "openid email profile",
             "access_type": "offline",
@@ -96,6 +109,7 @@ async def auth_google_callback(
     code: str | None = None,
     state: str | None = None,
 ):
+    cookie_secure, cookie_samesite = _cookie_flags(request)
     state_nonce = request.cookies.get(STATE_COOKIE_NAME)
     verified = consume_oauth_state(state, state_nonce) if (not error and code) else None
 
@@ -110,12 +124,13 @@ async def auth_google_callback(
             key=STATE_COOKIE_NAME,
             path="/auth/callback",
             httponly=True,
-            secure=True,
-            samesite="none",
+            secure=cookie_secure,
+            samesite=cookie_samesite,
         )
         return resp
 
     requested_role, code_verifier = verified
+    redirect_uri = get_redirect_uri("/auth/callback", str(request.base_url).rstrip("/"))
 
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
@@ -128,7 +143,7 @@ async def auth_google_callback(
                     "client_secret": settings.google_client_secret,
                     "code": code,
                     "code_verifier": code_verifier,
-                    "redirect_uri": get_redirect_uri("/auth/callback"),
+                    "redirect_uri": redirect_uri,
                 },
             )
             token_data = token_resp.json()
@@ -168,8 +183,8 @@ async def auth_google_callback(
             key=STATE_COOKIE_NAME,
             path="/auth/callback",
             httponly=True,
-            secure=True,
-            samesite="none",
+            secure=cookie_secure,
+            samesite=cookie_samesite,
         )
         return resp
     except Exception as exc:
@@ -181,8 +196,8 @@ async def auth_google_callback(
             key=STATE_COOKIE_NAME,
             path="/auth/callback",
             httponly=True,
-            secure=True,
-            samesite="none",
+            secure=cookie_secure,
+            samesite=cookie_samesite,
         )
         return resp
 
@@ -194,8 +209,8 @@ async def auth_google_callback(
         key=STATE_COOKIE_NAME,
         path="/auth/callback",
         httponly=True,
-        secure=True,
-        samesite="none",
+        secure=cookie_secure,
+        samesite=cookie_samesite,
     )
     resp.set_cookie(
         key=SESSION_COOKIE_NAME,
@@ -203,8 +218,8 @@ async def auth_google_callback(
         max_age=TOKEN_TTL_SECONDS,
         path="/",
         httponly=True,
-        secure=True,
-        samesite="none",
+        secure=cookie_secure,
+        samesite=cookie_samesite,
     )
     return resp
 
@@ -224,8 +239,10 @@ def auth_oauth_session(request: Request):
 
 @auth_router.post("/logout")
 def auth_oauth_logout(request: Request):
+    cookie_secure, cookie_samesite = _cookie_flags(request)
     sid = request.cookies.get(SESSION_COOKIE_NAME)
-    if sid and not is_allowed_request_origin(request.headers.get("origin")):
+    request_origin = f"{request.url.scheme}://{request.url.netloc}"
+    if sid and not is_allowed_request_origin(request.headers.get("origin"), request_origin):
         return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"error": "Forbidden origin"})
     delete_oauth_session(sid)
     resp = JSONResponse(content={"ok": True})
@@ -233,8 +250,8 @@ def auth_oauth_logout(request: Request):
         key=SESSION_COOKIE_NAME,
         path="/",
         httponly=True,
-        secure=True,
-        samesite="none",
+        secure=cookie_secure,
+        samesite=cookie_samesite,
     )
     return resp
 
